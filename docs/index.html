@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080c13">
+  <meta name="description" content="MediTrack AI cold-chain monitoring dashboard demo by Vandhana S.">
+  <title>MediTrack AI | Live Dashboard Demo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="MediTrack AI dashboard home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 42 42" fill="none">
+            <path d="M21 5v32M5 21h32" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="21" cy="21" r="18" stroke="currentColor" stroke-width="1.5" opacity=".45"/>
+          </svg>
+        </span>
+        <span>
+          <strong>MEDI TRACK <em>AI</em></strong>
+          <small>Project by Vandhana .S</small>
+        </span>
+      </a>
+      <div class="topbar-right">
+        <span class="demo-tag"><i></i> BROWSER DEMO · SIMULATOR</span>
+        <button class="button button-quiet" id="replay-intro" type="button">Replay startup</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">ESP32 COLD-CHAIN &amp; AIR TELEMETRY</p>
+          <h1>Cold-chain overview</h1>
+          <p class="muted">Medical environment and door security monitor</p>
+        </div>
+        <div class="heading-meta">
+          <span class="live-dot"></span>
+          <span>Last update <strong id="last-update">--:--:--</strong></span>
+        </div>
+      </section>
+
+      <section class="metrics-grid" aria-label="Live sensor readings">
+        <article class="panel metric-card">
+          <div class="metric-head"><span>TEMPERATURE</span><span class="metric-icon cyan">°C</span></div>
+          <div class="metric-value cyan" id="temperature">4.2 °C</div>
+          <div class="metric-foot"><span>DHT22 · GPIO 15</span><span>Target 2–8 °C</span></div>
+          <div class="meter"><span id="temperature-meter" class="meter-cyan"></span></div>
+        </article>
+        <article class="panel metric-card">
+          <div class="metric-head"><span>HUMIDITY</span><span class="metric-icon blue">%</span></div>
+          <div class="metric-value blue" id="humidity">48.0 %</div>
+          <div class="metric-foot"><span>DHT22 · GPIO 15</span><span>Relative humidity</span></div>
+          <div class="meter"><span id="humidity-meter" class="meter-blue"></span></div>
+        </article>
+        <article class="panel metric-card">
+          <div class="metric-head"><span>GAS LEVEL</span><span class="metric-icon amber">ADC</span></div>
+          <div class="metric-value amber" id="gas-level">320</div>
+          <div class="metric-foot"><span>MQ Sensor · GPIO 34</span><span id="gas-status">AIR CLEAN</span></div>
+          <div class="meter"><span id="gas-meter" class="meter-amber"></span></div>
+        </article>
+        <article class="panel metric-card">
+          <div class="metric-head"><span>DOOR GUARD</span><span class="metric-icon green">10s</span></div>
+          <div class="metric-value green" id="door-value">CLOSED</div>
+          <div class="metric-foot"><span>Door Sensor · GPIO 4</span><span id="door-detail">Secured</span></div>
+          <div class="meter"><span id="door-meter" class="meter-green"></span></div>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel chart-panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">CLIMATE HISTORY</p><h2>Temperature trend</h2></div>
+            <span class="chart-range">LIVE · 30 S</span>
+          </div>
+          <div class="chart-wrap">
+            <div class="chart-axis" aria-hidden="true"><span>12°</span><span>8°</span><span>4°</span><span>0°</span></div>
+            <svg class="chart" viewBox="0 0 700 190" preserveAspectRatio="none" role="img" aria-label="Live simulated temperature trend">
+              <defs>
+                <linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#00e5ff" stop-opacity=".2"/>
+                  <stop offset="1" stop-color="#00e5ff" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path class="chart-gridline" d="M0 20H700M0 70H700M0 120H700M0 170H700"/>
+              <path id="chart-area" class="chart-area" d=""/>
+              <path id="chart-line" class="chart-line" d=""/>
+              <circle id="chart-point" class="chart-point" cx="0" cy="0" r="4"/>
+            </svg>
+          </div>
+          <div class="chart-labels"><span>30 sec ago</span><span>15 sec ago</span><span>Now</span></div>
+          <div class="chart-legend"><span><i></i> Temperature °C</span><span class="muted">Simulated sensor data</span></div>
+        </article>
+
+        <article class="panel outputs-panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">HARDWARE OUTPUTS</p><h2>ESP32 pin status</h2></div>
+            <span class="status-chip" id="system-state">SYSTEM NORMAL</span>
+          </div>
+          <div class="output-row" id="led-state">
+            <span class="led led-green"></span>
+            <span class="output-copy"><strong>GREEN LED <small id="led-level">[LOW]</small></strong><small>GPIO 2 · Door open &lt; 10s</small></span>
+            <span class="state-label">GPIO 2</span>
+          </div>
+          <div class="output-row" id="buzzer-state">
+            <span class="led led-red"></span>
+            <span class="output-copy"><strong>BUZZER ALARM <small id="buzzer-level">[LOW]</small></strong><small>GPIO 18 · Door open ≥ 10s</small></span>
+            <span class="state-label">GPIO 18</span>
+          </div>
+          <div class="alarm-banner" id="alarm-banner" role="status">SYSTEM NORMAL — DOOR CLOSED, LED &amp; BUZZER LOW</div>
+        </article>
+      </section>
+
+      <section class="lower-grid">
+        <article class="panel simulator-panel">
+          <div class="panel-heading simulator-heading">
+            <div><p class="eyebrow">INTERACTIVE SENSOR SIMULATOR</p><h2>Adjust demo readings</h2></div>
+            <button class="button button-door" id="door-toggle" type="button">OPEN DOOR · TEST 10s ALARM</button>
+          </div>
+          <div class="slider-list">
+            <label class="slider-row" for="temp-control">
+              <span>Temperature <small>°C</small></span>
+              <input id="temp-control" type="range" min="0" max="45" value="4">
+              <output id="temp-output">4</output>
+            </label>
+            <label class="slider-row" for="humidity-control">
+              <span>Humidity <small>%</small></span>
+              <input id="humidity-control" type="range" min="15" max="95" value="48">
+              <output id="humidity-output">48</output>
+            </label>
+            <label class="slider-row" for="gas-control">
+              <span>Gas ADC</span>
+              <input id="gas-control" type="range" min="100" max="3500" value="320">
+              <output id="gas-output">320</output>
+            </label>
+          </div>
+          <p class="sim-note">Demo values are simulated in your browser. The Java desktop app supports direct ESP32 serial connection.</p>
+        </article>
+
+        <article class="panel console-panel">
+          <div class="panel-heading console-heading">
+            <div><p class="eyebrow">LIVE TELEMETRY</p><h2>Serial monitor <small>115200 baud</small></h2></div>
+            <span class="console-live"><i></i> STREAMING</span>
+          </div>
+          <pre id="serial-log" aria-live="polite"></pre>
+        </article>
+      </section>
+    </main>
+    <footer>MEDI TRACK AI <span>·</span> ESP32 medical environment monitor <span>·</span> Demo by Vandhana .S</footer>
+  </div>
+
+  <section class="intro-overlay" id="intro-overlay" aria-label="MediTrack AI startup animation" hidden>
+    <div class="intro-grid"></div>
+    <div class="pulse-ring ring-one"></div><div class="pulse-ring ring-two"></div>
+    <div class="intro-content">
+      <p class="eyebrow">ESP32 COLD-CHAIN &amp; AIR TELEMETRY</p>
+      <h2>MEDI TRACK <em>AI</em></h2>
+      <p class="intro-subtitle">Intelligent Medical Environment &amp; Door Guard</p>
+      <p class="intro-credit">PROJECT BY <strong>Vandhana .S</strong></p>
+      <div class="diagnostics" id="diagnostics"></div>
+      <div class="intro-progress"><span id="intro-progress"></span></div>
+      <p class="intro-percent" id="intro-percent">0% · INITIALIZING</p>
+      <button class="button button-quiet" id="skip-intro" type="button">Skip startup</button>
+    </div>
+  </section>
+</body>
+</html>

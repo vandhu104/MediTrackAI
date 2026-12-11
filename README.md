@@ -53,3 +53,9 @@ mkdir out
 javac -encoding UTF-8 -d out src\com\meditrack\model\SensorData.java src\com\meditrack\serial\Esp32DataSource.java src\com\meditrack\ui\FontHelper.java src\com\meditrack\ui\IntroSplashPanel.java src\com\meditrack\ui\DashboardPanel.java src\com\meditrack\MediTrackApp.java
 java -cp out com.meditrack.MediTrackApp
 ```
+
+## Live Browser Demo
+
+Open the browser-based dashboard at **https://vandhu104.github.io/MediTrackAI/**. It includes simulated sensor readings, an interactive door alarm test, sensor sliders, and the startup diagnostics animation.
+
+The browser demo uses simulated telemetry. For direct ESP32 serial communication, run the Java desktop application below.
